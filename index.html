@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Bàn Hướng Nghiệp 12 — Nhóm 2 | Tuyển sinh Đại học 2026</title>
+  <title>La Bàn Hướng Nghiệp 12 — Nhóm 2 | Tuyển sinh Đại học 2027</title>
 
   <!-- Google Fonts: Inter (tải bất đồng bộ, không chặn vẽ giao diện) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1038,7 +1038,7 @@
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
         <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">
           <i data-lucide="compass" class="w-4 h-4"></i>
-          Trắc nghiệm định hướng 2026
+          Trắc nghiệm định hướng 2027
         </span>
         <h2 class="text-2xl font-extrabold text-slate-900">Trắc Nghiệm 10 Câu Định Hướng Ngành Nghề</h2>
         <p class="text-sm text-slate-600 mt-1">
@@ -2157,7 +2157,7 @@
       "Chọn ngành không phải là chọn một công việc cả đời, mà là chọn bệ phóng tốt nhất cho năng lực và đam mê của chính bạn.",
       "Đừng chỉ chạy theo ngành 'hot' hôm nay — hãy chọn ngành mà bạn sẵn sàng học hỏi và kiên trì suốt 4 năm đại học.",
       "Hiểu rõ bản thân thích gì, giỏi gì và xã hội cần gì chính là chiếc la bàn chuẩn xác nhất của sĩ tử lớp 12.",
-      "Mỗi điểm số hôm nay là một viên gạch xây nên cánh cửa đại học mơ ước vào mùa hè 2026.",
+      "Mỗi điểm số hôm nay là một viên gạch xây nên cánh cửa đại học mơ ước vào mùa hè 2027.",
       "Thành công không đến từ tên trường lớn nhất, mà đến từ nỗ lực lớn nhất của bạn tại ngôi trường phù hợp nhất."
     ];
 
@@ -6939,8 +6939,37 @@
     }
 
     let revealObserver = null;
+    const REVEAL_SKIP_IDS = new Set([
+      "universities-grid",
+      "explore-careers-container",
+      "blog-articles-grid",
+      "career-quiz-container",
+      "careers-info-grid",
+      "official-portals-grid"
+    ]);
     function refreshScrollReveals() {
-      const targets = document.querySelectorAll("section:not(.hidden) > div, section:not(.hidden) article");
+      // Đảm bảo các khung chứa danh sách dài không bao giờ bị ẩn bởi hiệu ứng reveal
+      REVEAL_SKIP_IDS.forEach(id => {
+        const box = document.getElementById(id);
+        if (box) {
+          box.classList.remove("reveal-item");
+          box.classList.add("is-visible");
+        }
+      });
+
+      const vh = window.innerHeight || 800;
+      const targets = Array.from(
+        document.querySelectorAll("section:not(.hidden) > div, section:not(.hidden) article")
+      ).filter(el => {
+        if (REVEAL_SKIP_IDS.has(el.id)) return false;
+        if (el.tagName === "DIV" && (el.querySelector("article") || el.offsetHeight > vh * 1.4)) {
+          el.classList.remove("reveal-item");
+          el.classList.add("is-visible");
+          return false;
+        }
+        return true;
+      });
+
       if (!("IntersectionObserver" in window)) {
         targets.forEach(el => el.classList.add("is-visible"));
         return;
@@ -6953,13 +6982,18 @@
               revealObserver.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.06 });
+        }, { threshold: 0, rootMargin: "80px 0px" });
       }
       targets.forEach((el, idx) => {
         if (!el.classList.contains("is-visible")) {
-          el.classList.add("reveal-item");
-          el.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
-          revealObserver.observe(el);
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh && rect.bottom > 0) {
+            el.classList.add("is-visible");
+          } else {
+            el.classList.add("reveal-item");
+            el.style.transitionDelay = `${Math.min(idx * 40, 160)}ms`;
+            revealObserver.observe(el);
+          }
         }
       });
     }
