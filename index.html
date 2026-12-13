@@ -184,15 +184,64 @@
       box-shadow: 0 4px 20px -10px rgba(37, 99, 235, 0.12) !important;
     }
 
-    /* Thanh tab dạng viên thuốc pastel giống hệt trang web 2 trong video */
+    /* Thanh tab dạng viên thuốc pastel — luôn giữ đủ chiều rộng chữ, không bị bóp cắt trên điện thoại */
+    #main-nav-scroll {
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: auto;
+      overscroll-behavior-x: contain;
+    }
     .nav-tab {
       position: relative;
-      overflow: hidden;
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      width: max-content !important;
+      overflow: visible;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                   box-shadow 0.25s ease,
                   background 0.25s ease,
                   border-color 0.25s ease,
                   color 0.25s ease !important;
+    }
+    .nav-tab svg,
+    .nav-tab i {
+      flex-shrink: 0 !important;
+    }
+
+    /* Thanh kéo ngang trực quan cho thanh Task trên điện thoại / màn hình hẹp */
+    #nav-scroll-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #DBEAFE;
+      outline: none;
+      cursor: pointer;
+    }
+    #nav-scroll-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38BDF8 0%, #2563EB 100%);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.38);
+      border: 1.5px solid #FFFFFF;
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+    #nav-scroll-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scaleY(1.2);
+    }
+    #nav-scroll-slider::-moz-range-thumb {
+      width: 44px;
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38BDF8 0%, #2563EB 100%);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.38);
+      border: 1.5px solid #FFFFFF;
+      cursor: grab;
     }
     .nav-tab.bg-blue-600 {
       background: #E4EFFF !important;
@@ -628,25 +677,25 @@
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Hàng trên: Logo + Trạng thái đồng bộ + Đăng nhập Google -->
-      <div class="flex items-center justify-between h-16 gap-3">
+      <div class="flex items-center justify-between min-h-[60px] py-2 gap-3">
         <!-- Logo -->
-        <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+        <button onclick="switchTab('home')" class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform shrink-0">
             <i data-lucide="compass" class="w-5 h-5"></i>
           </div>
-          <div>
-            <div class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 text-sm sm:text-lg leading-tight tracking-tight truncate">
               La Bàn Hướng Nghiệp 12
             </div>
-            <div class="text-xs text-slate-500 font-medium">
+            <div class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
               Nhóm 2 • Tuyển sinh Đại học 2027
             </div>
           </div>
         </button>
 
         <!-- Phải: Trạng thái lưu + Auth -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <!-- Huy hiệu đồng bộ Firebase -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Huy hiệu đồng bộ Firebase (ẩn trên màn nhỏ để không ép chữ logo) -->
           <div id="sync-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="sync-text">Đang kết nối...</span>
@@ -654,8 +703,8 @@
 
           <!-- Khu vực Đăng nhập / Thông tin người dùng -->
           <div id="auth-area" class="flex items-center gap-2">
-            <button id="btn-google-login" onclick="handleGoogleLogin()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-              <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <button id="btn-google-login" onclick="handleGoogleLogin()" class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
                 <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
                 <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
@@ -668,41 +717,54 @@
         </div>
       </div>
 
-      <!-- Hàng dưới: Thanh Tab ngang dạng viên thuốc (Pill Tabs) -->
-      <nav class="flex items-center gap-2 pb-3 pt-1 overflow-x-auto no-scrollbar" aria-label="Điều hướng chính">
-        <button data-tab="home" onclick="switchTab('home')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-600/25">
-          <i data-lucide="home" class="w-4 h-4"></i>
-          Trang chủ
-        </button>
-        <button data-tab="universities" onclick="switchTab('universities')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-          Tra cứu Đại học
-        </button>
-        <button data-tab="careers" onclick="switchTab('careers')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="map" class="w-4 h-4"></i>
-          Định hướng Ngành nghề
-        </button>
-        <button data-tab="explore" onclick="switchTab('explore')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="briefcase" class="w-4 h-4"></i>
-          Khám phá ngành nghề
-        </button>
-        <button data-tab="survey" onclick="switchTab('survey')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-          Khảo sát & Góp ý
-        </button>
-        <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="book-marked" class="w-4 h-4"></i>
-          Cẩm nang &amp; Blog
-        </button>
-        <button data-tab="exam2027" onclick="switchTab('exam2027')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="file-clock" class="w-4 h-4"></i>
-          Kỳ thi 2027
-        </button>
-        <button data-tab="official" onclick="switchTab('official')" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
-          <i data-lucide="landmark" class="w-4 h-4"></i>
-          Nguồn chính thức
-        </button>
-      </nav>
+      <!-- Hàng dưới: Thanh Tab ngang dạng viên thuốc (hiện đủ chữ + kéo trượt mượt) -->
+      <div class="pb-2.5 pt-1 space-y-2">
+        <nav id="main-nav-scroll" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="Điều hướng chính">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-600/25">
+            <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+            <span>Trang chủ</span>
+          </button>
+          <button data-tab="universities" onclick="switchTab('universities')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+            <span>Tra cứu Đại học</span>
+          </button>
+          <button data-tab="careers" onclick="switchTab('careers')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
+            <span>Định hướng Ngành nghề</span>
+          </button>
+          <button data-tab="explore" onclick="switchTab('explore')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+            <span>Khám phá ngành nghề</span>
+          </button>
+          <button data-tab="survey" onclick="switchTab('survey')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+            <span>Khảo sát &amp; Góp ý</span>
+          </button>
+          <button data-tab="blog" onclick="switchTab('blog')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="book-marked" class="w-4 h-4 shrink-0"></i>
+            <span>Cẩm nang &amp; Blog</span>
+          </button>
+          <button data-tab="exam2027" onclick="switchTab('exam2027')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="file-clock" class="w-4 h-4 shrink-0"></i>
+            <span>Kỳ thi 2027</span>
+          </button>
+          <button data-tab="official" onclick="switchTab('official')" class="nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70">
+            <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
+            <span>Nguồn chính thức</span>
+          </button>
+        </nav>
+
+        <!-- Thanh kéo ngang trực quan (tự hiện trên điện thoại & màn hình hẹp để kéo xem từng mục) -->
+        <div id="nav-slider-wrap" class="hidden flex items-center gap-2 px-1">
+          <button type="button" onclick="nudgeNavScroll(-160)" aria-label="Cuộn sang trái" class="w-6 h-6 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 flex items-center justify-center shrink-0 active:scale-90 transition">
+            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          </button>
+          <input id="nav-scroll-slider" type="range" min="0" max="100" step="0.5" value="0" aria-label="Kéo để xem các mục trên thanh điều hướng" class="w-full flex-1" />
+          <button type="button" onclick="nudgeNavScroll(160)" aria-label="Cuộn sang phải" class="w-6 h-6 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 flex items-center justify-center shrink-0 active:scale-90 transition">
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -2614,8 +2676,6 @@
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-text");
       if (!badge) return;
-      badge.classList.remove("hidden");
-      badge.classList.add("inline-flex");
       label.textContent = text;
       dot.className = "w-2 h-2 rounded-full " + (
         state === "saving" ? "bg-amber-400 animate-pulse" :
@@ -2659,17 +2719,73 @@
       const target = document.getElementById("tab-" + tabName);
       if (target) target.classList.remove("hidden");
 
+      let activeBtn = null;
       document.querySelectorAll(".nav-tab").forEach(btn => {
         const active = btn.dataset.tab === tabName;
+        if (active) activeBtn = btn;
         btn.className = active
-          ? "nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-600/25"
-          : "nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70";
+          ? "nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-600/25"
+          : "nav-tab shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 text-slate-700 hover:bg-slate-200/70";
       });
+
+      if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
 
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (tabName === "survey") updateSurveyChart();
       if (typeof refreshScrollReveals === "function") refreshScrollReveals();
     };
+
+    window.nudgeNavScroll = function(delta) {
+      const nav = document.getElementById("main-nav-scroll");
+      if (!nav) return;
+      nav.scrollBy({ left: delta, behavior: "smooth" });
+    };
+
+    function initNavScrollSlider() {
+      const nav = document.getElementById("main-nav-scroll");
+      const wrap = document.getElementById("nav-slider-wrap");
+      const slider = document.getElementById("nav-scroll-slider");
+      if (!nav || !wrap || !slider) return;
+
+      let isSliding = false;
+
+      function syncSliderFromNav() {
+        const maxScroll = nav.scrollWidth - nav.clientWidth;
+        if (maxScroll <= 4) {
+          wrap.classList.add("hidden");
+          wrap.classList.remove("flex");
+          return;
+        }
+        wrap.classList.remove("hidden");
+        wrap.classList.add("flex");
+        if (!isSliding) {
+          slider.value = ((nav.scrollLeft / maxScroll) * 100).toFixed(1);
+        }
+      }
+
+      slider.addEventListener("input", () => {
+        isSliding = true;
+        const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
+        nav.scrollLeft = (parseFloat(slider.value) / 100) * maxScroll;
+      });
+      slider.addEventListener("change", () => { isSliding = false; });
+      slider.addEventListener("touchend", () => { isSliding = false; }, { passive: true });
+      slider.addEventListener("mouseup", () => { isSliding = false; });
+
+      nav.addEventListener("scroll", syncSliderFromNav, { passive: true });
+      window.addEventListener("resize", syncSliderFromNav);
+      window.addEventListener("orientationchange", () => setTimeout(syncSliderFromNav, 150));
+
+      // Đồng bộ ngay sau khi Lucide render icon và font tải xong
+      syncSliderFromNav();
+      setTimeout(syncSliderFromNav, 150);
+      setTimeout(syncSliderFromNav, 600);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncSliderFromNav);
+      }
+    }
 
     window.scrollToSphere = function() {
       const el = document.getElementById("sphere-section");
@@ -6588,6 +6704,7 @@
     // =========================================================================
     function initApp() {
       lucide.createIcons();
+      initNavScrollSlider();
       initCosmicParticles();
       startCountdown();
       initSurveyFormOptions();
