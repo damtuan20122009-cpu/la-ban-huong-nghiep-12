@@ -184,19 +184,31 @@
       box-shadow: 0 4px 20px -10px rgba(37, 99, 235, 0.12) !important;
     }
 
-    /* Thanh tab dạng viên thuốc pastel — luôn giữ đủ chiều rộng chữ, không bị bóp cắt trên điện thoại */
+    /* Thanh tab dạng viên thuốc pastel — luôn hiện trọn vẹn chữ, kéo mượt trên điện thoại */
     #main-nav-scroll {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
       scroll-behavior: auto;
       overscroll-behavior-x: contain;
     }
     .nav-tab {
       position: relative;
+      display: inline-flex !important;
+      align-items: center;
       flex: 0 0 auto !important;
       flex-shrink: 0 !important;
       white-space: nowrap !important;
       width: max-content !important;
-      overflow: visible;
+      min-width: max-content !important;
+      overflow: visible !important;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                   box-shadow 0.25s ease,
                   background 0.25s ease,
@@ -208,40 +220,47 @@
       flex-shrink: 0 !important;
     }
 
-    /* Thanh kéo ngang trực quan cho thanh Task trên điện thoại / màn hình hẹp */
-    #nav-scroll-slider {
-      -webkit-appearance: none;
-      appearance: none;
+    /* Thanh kéo ngang (scrollbar) gọn gàng ngay dưới thanh điều hướng:
+       kéo thanh kéo sang phải -> chữ chạy sang trái và ngược lại */
+    #nav-scrollbar-wrap {
+      padding: 2px 0 4px;
+    }
+    #nav-scrollbar-track {
+      position: relative;
+      width: 100%;
+      height: 20px; /* vùng chạm rộng dễ kéo bằng ngón tay trên điện thoại */
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #nav-scrollbar-rail {
+      position: relative;
+      width: 100%;
       height: 6px;
       border-radius: 9999px;
       background: #DBEAFE;
-      outline: none;
-      cursor: pointer;
+      overflow: hidden;
     }
-    #nav-scroll-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 44px;
-      height: 10px;
+    #nav-scrollbar-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      min-width: 44px;
       border-radius: 9999px;
       background: linear-gradient(90deg, #38BDF8 0%, #2563EB 100%);
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.38);
-      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 1px 6px rgba(37, 99, 235, 0.35);
+      will-change: transform, width;
       cursor: grab;
-      transition: transform 0.15s ease;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
-    #nav-scroll-slider::-webkit-slider-thumb:active {
+    #nav-scrollbar-track.is-dragging #nav-scrollbar-thumb {
       cursor: grabbing;
-      transform: scaleY(1.2);
-    }
-    #nav-scroll-slider::-moz-range-thumb {
-      width: 44px;
-      height: 10px;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, #38BDF8 0%, #2563EB 100%);
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.38);
-      border: 1.5px solid #FFFFFF;
-      cursor: grab;
+      background: linear-gradient(90deg, #2563EB 0%, #1D4ED8 100%);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.50);
     }
     .nav-tab.bg-blue-600 {
       background: #E4EFFF !important;
@@ -754,15 +773,13 @@
           </button>
         </nav>
 
-        <!-- Thanh kéo ngang trực quan (tự hiện trên điện thoại & màn hình hẹp để kéo xem từng mục) -->
-        <div id="nav-slider-wrap" class="hidden flex items-center gap-2 px-1">
-          <button type="button" onclick="nudgeNavScroll(-160)" aria-label="Cuộn sang trái" class="w-6 h-6 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 flex items-center justify-center shrink-0 active:scale-90 transition">
-            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-          </button>
-          <input id="nav-scroll-slider" type="range" min="0" max="100" step="0.5" value="0" aria-label="Kéo để xem các mục trên thanh điều hướng" class="w-full flex-1" />
-          <button type="button" onclick="nudgeNavScroll(160)" aria-label="Cuộn sang phải" class="w-6 h-6 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 flex items-center justify-center shrink-0 active:scale-90 transition">
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </button>
+        <!-- Thanh kéo ngang mượt (kéo sang phải -> chữ chạy sang trái và ngược lại) -->
+        <div id="nav-scrollbar-wrap" class="hidden">
+          <div id="nav-scrollbar-track" role="scrollbar" aria-controls="main-nav-scroll" aria-orientation="horizontal" aria-label="Kéo ngang để xem các mục trên thanh điều hướng">
+            <div id="nav-scrollbar-rail">
+              <div id="nav-scrollbar-thumb"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2737,53 +2754,126 @@
       if (typeof refreshScrollReveals === "function") refreshScrollReveals();
     };
 
-    window.nudgeNavScroll = function(delta) {
-      const nav = document.getElementById("main-nav-scroll");
-      if (!nav) return;
-      nav.scrollBy({ left: delta, behavior: "smooth" });
-    };
-
     function initNavScrollSlider() {
       const nav = document.getElementById("main-nav-scroll");
-      const wrap = document.getElementById("nav-slider-wrap");
-      const slider = document.getElementById("nav-scroll-slider");
-      if (!nav || !wrap || !slider) return;
+      const wrap = document.getElementById("nav-scrollbar-wrap");
+      const track = document.getElementById("nav-scrollbar-track");
+      const rail = document.getElementById("nav-scrollbar-rail");
+      const thumb = document.getElementById("nav-scrollbar-thumb");
+      if (!nav || !wrap || !track || !rail || !thumb) return;
 
-      let isSliding = false;
+      let dragging = false;
+      let dragStartX = 0;
+      let startScrollLeft = 0;
 
-      function syncSliderFromNav() {
-        const maxScroll = nav.scrollWidth - nav.clientWidth;
+      function getMetrics() {
+        const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
+        const railW = rail.clientWidth || track.clientWidth || 1;
+        const ratio = nav.scrollWidth > 0 ? nav.clientWidth / nav.scrollWidth : 1;
+        const thumbW = Math.min(railW, Math.max(48, Math.round(railW * ratio)));
+        const maxThumbX = Math.max(1, railW - thumbW);
+        return { maxScroll, railW, thumbW, maxThumbX };
+      }
+
+      function syncThumbFromNav() {
+        const { maxScroll, thumbW, maxThumbX } = getMetrics();
         if (maxScroll <= 4) {
           wrap.classList.add("hidden");
-          wrap.classList.remove("flex");
           return;
         }
         wrap.classList.remove("hidden");
-        wrap.classList.add("flex");
-        if (!isSliding) {
-          slider.value = ((nav.scrollLeft / maxScroll) * 100).toFixed(1);
-        }
+        const progress = Math.max(0, Math.min(1, nav.scrollLeft / maxScroll));
+        const thumbX = progress * maxThumbX;
+        thumb.style.width = `${thumbW}px`;
+        thumb.style.transform = `translate3d(${thumbX.toFixed(1)}px, 0, 0)`;
       }
 
-      slider.addEventListener("input", () => {
-        isSliding = true;
-        const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
-        nav.scrollLeft = (parseFloat(slider.value) / 100) * maxScroll;
-      });
-      slider.addEventListener("change", () => { isSliding = false; });
-      slider.addEventListener("touchend", () => { isSliding = false; }, { passive: true });
-      slider.addEventListener("mouseup", () => { isSliding = false; });
+      // Kéo thanh kéo sang phải -> nav.scrollLeft tăng -> hàng chữ chạy sang trái (và ngược lại)
+      function startDrag(clientX) {
+        const { maxScroll, thumbW, maxThumbX } = getMetrics();
+        if (maxScroll <= 4) return;
 
-      nav.addEventListener("scroll", syncSliderFromNav, { passive: true });
-      window.addEventListener("resize", syncSliderFromNav);
-      window.addEventListener("orientationchange", () => setTimeout(syncSliderFromNav, 150));
+        const railRect = rail.getBoundingClientRect();
+        const thumbRect = thumb.getBoundingClientRect();
 
-      // Đồng bộ ngay sau khi Lucide render icon và font tải xong
-      syncSliderFromNav();
-      setTimeout(syncSliderFromNav, 150);
-      setTimeout(syncSliderFromNav, 600);
+        // Nếu chạm vào khoảng trống trên rãnh (ngoài thanh kéo), nhảy ngay thanh kéo tới vị trí chạm
+        if (clientX < thumbRect.left || clientX > thumbRect.right) {
+          const targetThumbX = Math.max(0, Math.min(maxThumbX, clientX - railRect.left - thumbW / 2));
+          nav.scrollLeft = (targetThumbX / maxThumbX) * maxScroll;
+          syncThumbFromNav();
+        }
+
+        dragging = true;
+        dragStartX = clientX;
+        startScrollLeft = nav.scrollLeft;
+        track.classList.add("is-dragging");
+      }
+
+      function moveDrag(clientX) {
+        if (!dragging) return;
+        const { maxScroll, maxThumbX } = getMetrics();
+        if (maxScroll <= 4) return;
+        const dx = clientX - dragStartX;
+        const nextScroll = startScrollLeft + (dx / maxThumbX) * maxScroll;
+        nav.scrollLeft = Math.max(0, Math.min(maxScroll, nextScroll));
+        syncThumbFromNav();
+      }
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        track.classList.remove("is-dragging");
+      }
+
+      if (window.PointerEvent) {
+        track.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          try { track.setPointerCapture(e.pointerId); } catch {}
+          startDrag(e.clientX);
+        });
+        track.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          e.preventDefault();
+          moveDrag(e.clientX);
+        });
+        track.addEventListener("pointerup", endDrag);
+        track.addEventListener("pointercancel", endDrag);
+      } else {
+        track.addEventListener("touchstart", (e) => {
+          if (!e.touches[0]) return;
+          e.preventDefault();
+          startDrag(e.touches[0].clientX);
+        }, { passive: false });
+        window.addEventListener("touchmove", (e) => {
+          if (!dragging || !e.touches[0]) return;
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX);
+        }, { passive: false });
+        window.addEventListener("touchend", endDrag);
+
+        track.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          startDrag(e.clientX);
+        });
+        window.addEventListener("mousemove", (e) => moveDrag(e.clientX));
+        window.addEventListener("mouseup", endDrag);
+      }
+
+      nav.addEventListener("scroll", syncThumbFromNav, { passive: true });
+      window.addEventListener("resize", syncThumbFromNav);
+      window.addEventListener("orientationchange", () => setTimeout(syncThumbFromNav, 150));
+
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(syncThumbFromNav);
+        ro.observe(nav);
+      }
+
+      // Đồng bộ ngay sau khi icon và font tải xong
+      syncThumbFromNav();
+      setTimeout(syncThumbFromNav, 150);
+      setTimeout(syncThumbFromNav, 600);
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(syncSliderFromNav);
+        document.fonts.ready.then(syncThumbFromNav);
       }
     }
 
